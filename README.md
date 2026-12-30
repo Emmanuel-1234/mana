@@ -13,7 +13,7 @@ One page for every Mana app. Plain HTML, CSS and JavaScript, with no build step.
 
 1. Put the new file in `files`, with the version in its name.
 2. In `index.html`, change the file name, version and size wherever the old ones appear.
-3. Change `data-size` beside each link to the new size in bytes.
+3. Change `data-size` beside each link to the new size in bytes. `data-app` is `share` or `mic`, and picks the name and logo of the download scene.
 4. Raise the `?v=` numbers if you changed the CSS or JavaScript.
 5. Put the new SHA-256 code under "Check that a file is genuine". On Windows: `certutil -hashfile "file name" SHA256`
 

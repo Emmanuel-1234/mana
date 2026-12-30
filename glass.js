@@ -1,5 +1,5 @@
 'use strict'
-/* Mana glass: one set of 11 glass bars, drawn live with WebGL 2.
+/* Mana glass: one set of glass bars, drawn live with WebGL 2.
    Each [data-glass] box on the page is a place for them. The bars spell MANA,
    then rebuild themselves into the logo named by the next box as you scroll.
    No library. Without WebGL the page shows still pictures instead. */
@@ -14,12 +14,13 @@ if (gl) start()
 
 function start() {
 /* ---------- shapes ---------- */
-const N = 11
+const BASE = 11, N = 46 // 11 bars make every logo; the rest only come out for the ring
 const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255)
 const mix = (a, b, t) => a + (b - a) * t
 const mix3 = (a, b, t) => a.map((v, i) => mix(v, b[i], t))
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v))
 const ease = t => t * t * (3 - 2 * t)
+const seed = i => { const s = Math.sin(i * 127.1 + 3) * 43758.5; return s - Math.floor(s) }
 const ramp = (stops, u) => { u = clamp(u) * (stops.length - 1); const i = Math.min(stops.length - 2, u | 0); return mix3(hex(stops[i]), hex(stops[i + 1]), u - i) }
 const bar = (x1, y1, x2, y2, w, z, c0, c1) => ({ a: [x1, y1, z], b: [x2, y2, z], w, c0, c1, t: 0 })
 
@@ -37,7 +38,7 @@ function word(two) {
   return out
 }
 const orb = (x, y, z, w, c0, c1) => bar(x - w * .02, y, x + w * .02, y, w, z, c0, c1)
-const C = Object.fromEntries(Object.entries({ aqua: '#2ff0ff', sky: '#0a9dff', blue: '#0b46ff', azure: '#2f8dff', sun: '#ffc24a', orange: '#ff8a3d', red: '#ff4a38', coral: '#ff8248', ember: '#ff5a2a', pink: '#ff7ad0', rose: '#ff4d8d', crimson: '#e8206b', flame: '#ff4a72', peach: '#ff8a5c', lime: '#c8ff4a', green: '#4fe08a', jade: '#06b48c', mint: '#21d6a4' }).map(([k, v]) => [k, hex(v)]))
+const C = Object.fromEntries(Object.entries({ aqua: '#2ff0ff', sky: '#0a9dff', blue: '#0b46ff', azure: '#2f8dff', sun: '#ffc24a', orange: '#ff8a3d', red: '#ff4a38', coral: '#ff8248', ember: '#ff5a2a', pink: '#ff7ad0', rose: '#ff4d8d', crimson: '#e8206b', flame: '#ff4a72', peach: '#ff8a5c', lime: '#c8ff4a', green: '#4fe08a', jade: '#06b48c', mint: '#21d6a4', lemon: '#f4ff8a', leaf: '#b9ea2c', acid: '#d8ff52', grass: '#46cf52', fresh: '#6fe86a', deep: '#16a765', hollow: '#16245c' }).map(([k, v]) => [k, hex(v)]))
 const ring = (n, T, rx, ry, c0, c1, speed = .35) => Array.from({ length: n }, (_, i) => {
   const a = i / n * 6.283 + T * speed, w = .34 + .4 * ((i * 7) % 5) / 5
   return orb(Math.cos(a) * rx, Math.sin(a) * ry, Math.sin(a + 1) * 2.4, w, c0, c1)
@@ -50,27 +51,45 @@ const SHAPES = {
     const s = Math.sin(T * 1.1) * .42, u = [.645, .764]
     return [bar(-2.6 + u[0] * s, -1.75 + u[1] * s, .95 + u[0] * s, 2.45 + u[1] * s, 2.75, 0, C.aqua, C.sky), bar(2.6 - u[0] * s, 1.75 - u[1] * s, -.95 - u[0] * s, -2.45 - u[1] * s, 2.75, 1, C.blue, C.azure), ...ring(9, T, 4.7, 4.2, C.aqua, C.azure)]
   } },
-  transfer: { size: [27, 9], make: (T, X = 10.6) => {
-    const pulse = k => Math.max(0, Math.sin(T * 5.2 + k)) * .12
-    const o = [bar(-X, -2.1, -X, 2.1, 4.1 + pulse(0), 0, C.blue, C.aqua), bar(X, -2.1, X, 2.1, 4.1 + pulse(2), 0, C.blue, C.aqua)]
-    for (let i = 0; i < 9; i++) {
-      const p = (T * .42 + i / 9) % 1, q = Math.sin(p * Math.PI), w = (.55 + .62 * ((i * 4) % 7) / 7) * Math.min(1, q * 2.6 + .02)
-      const x = mix(1.2 - X, X - 1.2, p), len = .5 * q
-      o.push(bar(x - len, -1 + q * 3.7 - len * Math.cos(p * Math.PI) * .6, x + len, -1 + q * 3.7 + len * Math.cos(p * Math.PI) * .6, w, .4 + Math.sin(i * 2.1) * 1.6, C.azure, C.aqua))
+  // 32 bars, one for each part of a real transfer. Pieces fly in from far away and fill them.
+  transfer: { size: [14.4, 13.4], make: T => {
+    const n = 32, turn = (T % 12.5), f = turn < 8.5 ? turn / 8.5 : turn < 11 ? 1 : 1 - ease(clamp((turn - 11) / 1.3)), at = f * n, o = [], busy = clamp(turn * 2) * clamp((8.7 - turn) * 2)
+    filled = f
+    const angle = i => Math.PI / 2 - (i + .5) / n * 6.2832, cheer = turn > 8.5 && turn < 11 ? turn - 8.5 : -9
+    for (let i = 0; i < n; i++) {
+      const a = angle(i), x = Math.cos(a), y = Math.sin(a), behind = at - i, now = busy && behind > 0 && behind < 1, u = .5 - .5 * Math.cos((i + .5) / n * 6.2832)
+      const wave = Math.exp(-Math.pow((cheer * 26 - i) / 3, 2)), z = (now ? .9 : behind >= 1 ? .9 * Math.exp(-(behind - 1) * 1.3) * busy : 0) + Math.sin(T * 1.7 - i * .39) * .13 + wave * 1.7
+      const r0 = 4.42 - (now ? .1 : 0), r1 = 5.9 + (now ? .32 : 0) + wave * .5, k = .12 + .88 * clamp(behind)
+      o.push(bar(x * r0, y * r0, x * r1, y * r1, .76 + (now ? .1 : 0), z, mix3(C.hollow, mix3(C.aqua, C.blue, u), k), mix3(C.hollow, mix3(C.sky, C.azure, u), k)))
+    }
+    const home = angle(Math.min(n - 1, Math.floor(at)))
+    const spot = p => { const q = ease(p), r = mix(12.5, 5.2, Math.pow(q, .7)), a = home + (1 - q) * 3.4; return [Math.cos(a) * r * mix(1.5, 1, q), Math.sin(a) * mix(5, r, q), mix(-22, .6, Math.pow(p, .8))] }
+    for (let i = 0; o.length < N; i++) {
+      const p = (T * .34 + (i + .75 * seed(i + 5)) / (N - n)) % 1, room = Math.sin(p * Math.PI) * 1.4, jx = (seed(i + 31) - .5) * room, jy = (seed(i + 47) - .5) * room
+      const s = spot(p), e = spot(Math.min(1, p + .02)), v = s.map((c, m) => e[m] - c), L = Math.hypot(...v) || 1, h = .25 + .4 * seed(i + 71), w = (.6 + .7 * seed(i + 60)) * Math.min(1, p * 4, (1 - p) * 7) * busy + .001
+      const b = bar(0, 0, 0, 0, w, 0, C.aqua, C.azure); b.a = [s[0] + jx - v[0] / L * h, s[1] + jy - v[1] / L * h, s[2] - v[2] / L * h]; b.b = [s[0] + jx + v[0] / L * h, s[1] + jy + v[1] / L * h, s[2] + v[2] / L * h]
+      o.push(b)
     }
     return o
   } },
-  transfer2: { size: [16.6, 9.4], make: T => SHAPES.transfer.make(T, 5.9) },
+  mic: { size: [10.5, 9.6], make: T => {
+    // The three bars rise and fall like the sound itself.
+    const hop = (k, s) => .72 + .28 * Math.sin(T * s + k) * Math.sin(T * s * .61 + k * 2.3)
+    const up = (x, h, z, c0, c1) => bar(x, h, x, -h, 2.3, z, c0, c1)
+    return [up(-3.05, 1.5 * hop(0, 3.1), 0, C.lemon, C.leaf), up(0, 3.1 * hop(1.4, 2.6), .4, C.acid, C.grass), up(3.05, 2.2 * hop(3, 3.4), .8, C.fresh, C.deep), ...ring(8, T, 5.1, 4.4, C.lemon, C.fresh, .3)]
+  } },
   // Pieces spiral down and the logo grows as the file arrives. At the end they burst into a ring.
   download: { size: [13, 13.4], make: T => {
-    const g = 1 - Math.pow(1 - jobSeen, 1.6), u = [.645, .764], f = ease(clamp(jobEnd / .9)), pop = 1 + Math.sin(clamp(jobEnd / .55) * Math.PI) * .16
-    const grow = (x1, y1, x2, y2, z, c0, c1) => { const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, L = Math.hypot(x2 - x1, y2 - y1) / 2 * Math.max(.02, g) * pop, s = Math.sign(y2 - y1); return bar(mx * g - u[0] * L * s, my * g - u[1] * L * s, mx * g + u[0] * L * s, my * g + u[1] * L * s, 2.75 * (.34 + .66 * g) * pop, z, c0, c1) }
-    const o = [grow(-2.6, -1.75, .95, 2.45, 0, C.aqua, C.sky), grow(2.6, 1.75, -.95, -2.45, 1, C.blue, C.azure)], home = ring(9, T, 5.2, 4.7, C.aqua, C.azure, .5)
-    for (let i = 0; i < 9; i++) {
+    const g = 1 - Math.pow(1 - jobSeen, 1.6), f = ease(clamp(jobEnd / .9)), pop = 1 + Math.sin(clamp(jobEnd / .55) * Math.PI) * .16, mic = job.app === 'mic', from = mic ? C.lemon : C.aqua, to = mic ? C.fresh : C.azure
+    const grow = (x1, y1, x2, y2, w, z, c0, c1) => { const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, l = Math.hypot(x2 - x1, y2 - y1), u = [(x2 - x1) / l, (y2 - y1) / l], L = l / 2 * Math.max(.02, g) * pop; return bar(mx * g - u[0] * L, my * g - u[1] * L, mx * g + u[0] * L, my * g + u[1] * L, w * (.34 + .66 * g) * pop, z, c0, c1) }
+    const o = mic ? [grow(-3.05, 1.15, -3.05, -1.15, 2.3, 0, C.lemon, C.leaf), grow(0, 3, 0, -3, 2.3, .4, C.acid, C.grass), grow(3.05, 1.9, 3.05, -1.9, 2.3, .8, C.fresh, C.deep)]
+      : [grow(-2.6, -1.75, .95, 2.45, 2.75, 0, C.aqua, C.sky), grow(2.6, 1.75, -.95, -2.45, 2.75, 1, C.blue, C.azure)]
+    const n = BASE - o.length, home = ring(n, T, 5.2, 4.7, from, to, .5)
+    for (let i = 0; i < n; i++) {
       const at = v => { const a = i * 2.4 + v * 8, R = 5.4 * Math.pow(1 - v, .8); return [Math.cos(a) * R, mix(7.4, .2, Math.pow(v, 1.5)), Math.sin(a) * R] }
-      const v = (T * .62 + i / 9) % 1, h = home[i], w = .95 * Math.min(1, v * 7, (1 - v) * 3.2) + .01, far = 1 + Math.sin(f * Math.PI) * .7
-      const p = bar(0, 0, 0, 0, mix(w, h.w * 1.25, f), 0, C.aqua, C.azure)
-      p.a = mix3(at(v), h.a.map(n => n * far), f); p.b = mix3(at(Math.min(1, v + .045)), h.b.map(n => n * far), f)
+      const v = (T * .62 + i / n) % 1, h = home[i], w = .95 * Math.min(1, v * 7, (1 - v) * 3.2) + .01, far = 1 + Math.sin(f * Math.PI) * .7
+      const p = bar(0, 0, 0, 0, mix(w, h.w * 1.25, f), 0, from, to)
+      p.a = mix3(at(v), h.a.map(m => m * far), f); p.b = mix3(at(Math.min(1, v + .045)), h.b.map(m => m * far), f)
       o.push(p)
     }
     return o
@@ -96,6 +115,10 @@ const SHAPES = {
     return [...o, ...ring(9, T, 4.9, 4.3, C.lime, C.mint, .28)]
   } }
 }
+// A shape with fewer bars hides the others inside its own, so they burst out of it.
+const nth = (P, k) => { if (P[k]) return P[k]; const o = P[k % P.length], m = [0, 1, 2].map(c => (o.a[c] + o.b[c]) / 2); return { a: m, b: [m[0], m[1] + .01, m[2]], w: .001, c0: o.c0, c1: o.c1, t: 0 } }
+let filled = 0
+const live = document.querySelector('.live b')
 let jobSeen = 0, jobEnd = 0, jobMix = 0
 const kind = s => { const k = s.dataset.glass; return innerWidth < 700 && SHAPES[k + 2] && s.dataset.stack !== 'no' ? k + 2 : k }
 
@@ -170,7 +193,6 @@ for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER
 let W = 0, H = 0, dpr = 1, top = matchMedia('(pointer:coarse)').matches ? 1.6 : 1.5, slow = 0
 const ptr = { x: 0, y: 0, tx: 0, ty: 0, px: -1e4, py: -1e4 }, spin = { a: 0, v: 0, drag: null }
 const push = Array.from({ length: N }, () => [0, 0, 0])
-const seed = i => { const s = Math.sin(i * 127.1 + 3) * 43758.5; return s - Math.floor(s) }
 function resize() {
   W = innerWidth; H = innerHeight
   // On phones the bar at the top slides away; keep one size so nothing jumps.
@@ -259,16 +281,16 @@ function frame(now) {
   const PJ = J ? SHAPES.download.make(T) : null
   const intro = still ? 9 : (now - born) / 1000, list = []
   for (let k = 0; k < N; k++) {
-    const p = PA[k], q = PB[k], tk = ease(clamp(t * 1.5 - .5 * k / N)), fly = Math.sin(tk * Math.PI)
+    const p = nth(PA, k), q = nth(PB, k), tk = ease(clamp(t * 1.5 - .5 * k / N)), fly = Math.sin(tk * Math.PI)
     const o = { a: mix3(p.a, q.a, tk), b: mix3(p.b, q.b, tk), w: mix(p.w, q.w, tk), c0: mix3(p.c0, q.c0, tk), c1: mix3(p.c1, q.c1, tk), t: mix(p.t, q.t, tk) + tk * Math.PI }
     let whirl = 0
     if (PJ) {
-      const e = PJ[k], jk = ease(clamp(jm * 1.4 - .4 * k / N)); whirl = Math.sin(jk * Math.PI)
+      const e = nth(PJ, k), jk = ease(clamp(jm * 1.4 - .4 * k / N)); whirl = Math.sin(jk * Math.PI)
       o.a = mix3(o.a, e.a, jk); o.b = mix3(o.b, e.b, jk); o.w = mix(o.w, e.w, jk); o.c0 = mix3(o.c0, e.c0, jk); o.c1 = mix3(o.c1, e.c1, jk); o.t += jk * Math.PI * 2
     }
     const out = (fly + whirl * 1.3) * (1.2 + seed(k) * 2.6), an = seed(k + 40) * 6.283
     let dx = Math.cos(an) * out, dy = Math.sin(an) * out, dz = (fly + whirl) * (1.5 + seed(k + 9) * 5)
-    const g = clamp((intro - .15 - k * .06) / 1.5), far = Math.pow(1 - g, 4) // bars arrive one after another
+    const g = clamp((intro - .15 - (k % BASE) * .06) / 1.5), far = Math.pow(1 - g, 4) // bars arrive one after another
     dx += Math.cos(an) * 26 * far; dy += Math.sin(an) * 16 * far; dz += (seed(k + 20) * 26 - 6) * far; o.t += far * 5
     // The bars lean away from the pointer.
     const mx = (o.a[0] + o.b[0]) / 2 * scale + cx, my = cy - (o.a[1] + o.b[1]) / 2 * scale, ex = mx - ptr.px, ey = my - ptr.py, r2 = (ex * ex + ey * ey) / (scale * scale * 14)
@@ -277,8 +299,9 @@ function frame(now) {
     for (const e of [o.a, o.b]) { e[0] += dx + S[0]; e[1] += dy + S[1]; e[2] += dz + S[2] }
     o.t += S[2] * .16
     o.z = (o.a[2] + o.b[2]) / 2
-    list.push(o)
+    if (o.w > .02) list.push(o)
   }
+  if (live && (slots[i].dataset.glass === 'transfer' || slots[j].dataset.glass === 'transfer')) { const v = (filled * 3).toFixed(2); if (live.textContent !== v) live.textContent = v }
   // Farthest first, along the way we look.
   for (const o of list) { const m = [0, 1, 2].map(c => (o.a[c] + o.b[c]) / 2); o.d = rot[2] * m[0] + rot[5] * m[1] + rot[8] * m[2] }
   list.sort((a, b) => a.d - b.d)
