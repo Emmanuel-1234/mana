@@ -5,7 +5,7 @@ One page for every Mana app. Plain HTML, CSS and JavaScript, with no build step.
 - `index.html` - all the words and links
 - `site.css` - colours, sizes and layout. Colours are at the top.
 - `glass.js` - the live 3D glass bars
-- `site.js` - offers the right file for Windows or Android first
+- `site.js` - offers the right file first, and runs the download scene with real progress
 - `files` - the apps people download
 - `img` - app pictures, light and dark
 
@@ -13,7 +13,9 @@ One page for every Mana app. Plain HTML, CSS and JavaScript, with no build step.
 
 1. Put the new file in `files`, with the version in its name.
 2. In `index.html`, change the file name, version and size wherever the old ones appear.
-3. Put the new SHA-256 code under "Check that a file is genuine". On Windows: `certutil -hashfile "file name" SHA256`
+3. Change `data-size` beside each link to the new size in bytes.
+4. Raise the `?v=` numbers if you changed the CSS or JavaScript.
+5. Put the new SHA-256 code under "Check that a file is genuine". On Windows: `certutil -hashfile "file name" SHA256`
 
 ## When a coming app is ready
 

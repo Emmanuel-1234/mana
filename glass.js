@@ -6,6 +6,8 @@
 {
 const canvas = document.getElementById('glass')
 const slots = [...document.querySelectorAll('[data-glass]')]
+// The download scene. site.js sets these; the bars follow.
+const job = window.manaJob = { el: null, on: false, got: 0, full: false }
 const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance' })
 const calm = matchMedia('(prefers-reduced-motion:reduce)')
 if (gl) start()
@@ -59,6 +61,20 @@ const SHAPES = {
     return o
   } },
   transfer2: { size: [16.6, 9.4], make: T => SHAPES.transfer.make(T, 5.9) },
+  // Pieces spiral down and the logo grows as the file arrives. At the end they burst into a ring.
+  download: { size: [13, 13.4], make: T => {
+    const g = 1 - Math.pow(1 - jobSeen, 1.6), u = [.645, .764], f = ease(clamp(jobEnd / .9)), pop = 1 + Math.sin(clamp(jobEnd / .55) * Math.PI) * .16
+    const grow = (x1, y1, x2, y2, z, c0, c1) => { const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, L = Math.hypot(x2 - x1, y2 - y1) / 2 * Math.max(.02, g) * pop, s = Math.sign(y2 - y1); return bar(mx * g - u[0] * L * s, my * g - u[1] * L * s, mx * g + u[0] * L * s, my * g + u[1] * L * s, 2.75 * (.34 + .66 * g) * pop, z, c0, c1) }
+    const o = [grow(-2.6, -1.75, .95, 2.45, 0, C.aqua, C.sky), grow(2.6, 1.75, -.95, -2.45, 1, C.blue, C.azure)], home = ring(9, T, 5.2, 4.7, C.aqua, C.azure, .5)
+    for (let i = 0; i < 9; i++) {
+      const at = v => { const a = i * 2.4 + v * 8, R = 5.4 * Math.pow(1 - v, .8); return [Math.cos(a) * R, mix(7.4, .2, Math.pow(v, 1.5)), Math.sin(a) * R] }
+      const v = (T * .62 + i / 9) % 1, h = home[i], w = .95 * Math.min(1, v * 7, (1 - v) * 3.2) + .01, far = 1 + Math.sin(f * Math.PI) * .7
+      const p = bar(0, 0, 0, 0, mix(w, h.w * 1.25, f), 0, C.aqua, C.azure)
+      p.a = mix3(at(v), h.a.map(n => n * far), f); p.b = mix3(at(Math.min(1, v + .045)), h.b.map(n => n * far), f)
+      o.push(p)
+    }
+    return o
+  } },
   slides: { size: [10.5, 9.6], make: T => {
     // every few seconds the lines turn over, one after another: the next slide
     const turn = k => { const p = (T / 4.6 - k * .035) % 1; return ease(clamp((p - .72) / .2)) * Math.PI }
@@ -80,6 +96,7 @@ const SHAPES = {
     return [...o, ...ring(9, T, 4.9, 4.3, C.lime, C.mint, .28)]
   } }
 }
+let jobSeen = 0, jobEnd = 0, jobMix = 0
 const kind = s => { const k = s.dataset.glass; return innerWidth < 700 && SHAPES[k + 2] && s.dataset.stack !== 'no' ? k + 2 : k }
 
 /* ---------- WebGL ---------- */
@@ -150,7 +167,7 @@ gl.bindTexture(gl.TEXTURE_2D, back)
 for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v)
 
 /* ---------- moving ---------- */
-let W = 0, H = 0, dpr = 1, top = matchMedia('(pointer:coarse)').matches ? 1.6 : 2, slow = 0
+let W = 0, H = 0, dpr = 1, top = matchMedia('(pointer:coarse)').matches ? 1.6 : 1.5, slow = 0
 const ptr = { x: 0, y: 0, tx: 0, ty: 0, px: -1e4, py: -1e4 }, spin = { a: 0, v: 0, drag: null }
 const push = Array.from({ length: N }, () => [0, 0, 0])
 const seed = i => { const s = Math.sin(i * 127.1 + 3) * 43758.5; return s - Math.floor(s) }
@@ -176,11 +193,13 @@ for (const n of ['pointerup', 'pointercancel']) addEventListener(n, () => { spin
 // Colours of the ground come from the page's own CSS.
 const probe = document.createElement('i'); probe.hidden = true; document.body.append(probe)
 const readCol = v => { probe.style.color = `var(${v})`; return getComputedStyle(probe).color.match(/[\d.]+/g).slice(0, 3).map(n => n / 255) }
-let ground = null, dark = 0, nightNow = null
+let ground = null, dark = 0, nightNow = null, want = null
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change', () => { want = null })
 function look(night, gone) {
-  if (night !== nightNow) { nightNow = night; document.documentElement.toggleAttribute('data-night', night) }
-  const want = readCol(night ? '--night' : '--day'), k = calm.matches || !ground ? 1 : 1 - Math.exp(-gone * 7)
-  ground = ground ? mix3(ground, want, k) : want
+  if (night !== nightNow) { nightNow = night; want = null; document.documentElement.toggleAttribute('data-night', night) }
+  want ??= readCol(night ? '--night' : '--day')
+  const k = calm.matches || !ground ? 1 : 1 - Math.exp(-gone * 7)
+  ground = ground ? mix3(ground, want, k) : [...want]
   const lum = ground[0] * .3 + ground[1] * .6 + ground[2] * .1
   dark = clamp((.7 - lum) / .4)
 }
@@ -210,13 +229,25 @@ function frame(now) {
   else t = clamp((t - .27) / .46)
   if (still) t = t < .5 ? 0 : 1
   const A = R[i], B = R[j], SA = SHAPES[kind(slots[i])], SB = SHAPES[kind(slots[j])], et = ease(t)
-  look(slots[et < .5 ? i : j].hasAttribute('data-night'), real)
+  // The download scene takes the bars from wherever they are, and gives them back.
+  jobMix = still ? +job.on : clamp(jobMix + (job.on ? dt : -dt) / .95)
+  if (job.on) {
+    jobSeen += Math.min(job.got - jobSeen, dt * .55) // never faster than the eye can follow
+    if (job.full && jobSeen > .995) { jobSeen = 1; if (!jobEnd && !still) spin.v = .5; jobEnd += still ? 9 : dt }
+  } else if (!jobMix) jobSeen = jobEnd = 0
+  job.seen = jobSeen
+  const jm = ease(jobMix), J = jobMix && job.el ? job.el.getBoundingClientRect() : null
+  look(job.on || slots[et < .5 ? i : j].hasAttribute('data-night'), real)
   const fit = (r, s) => Math.min(r.w / s.size[0], r.h / s.size[1])
-  const scale = mix(fit(A, SA), fit(B, SB), et) * (1 - Math.sin(et * Math.PI) * .12)
-  const cx = mix(A.x, B.x, et), cy = mix(A.y, B.y, et)
+  let scale = mix(fit(A, SA), fit(B, SB), et) * (1 - Math.sin(et * Math.PI) * .12)
+  let cx = mix(A.x, B.x, et), cy = mix(A.y, B.y, et)
+  if (J) {
+    cy = clamp(cy, -H * .6, H * 1.6) // come from just off the screen, not from far down the page
+    scale = mix(scale, fit({ w: J.width, h: J.height }, SHAPES.download.size ? SHAPES.download : SA), jm); cx = mix(cx, J.left + J.width / 2, jm); cy = mix(cy, J.top + J.height / 2, jm)
+  }
   gl.clearColor(...ground, 1)
   const need = Math.max(A.h, B.h, 200)
-  if (cy < -need || cy > H + need) { if (!blank || Math.abs(ground[0] - (blank[0] ?? 9)) > .002) gl.clear(gl.COLOR_BUFFER_BIT); blank = [...ground]; return }
+  if (!J && (cy < -need || cy > H + need)) { if (!blank || Math.abs(ground[0] - (blank[0] ?? 9)) > .002) gl.clear(gl.COLOR_BUFFER_BIT); blank = [...ground]; return }
   blank = false
 
   ptr.x += (ptr.tx - ptr.x) * .06; ptr.y += (ptr.ty - ptr.y) * .06
@@ -225,12 +256,18 @@ function frame(now) {
   const rot = mul(rotX(-.05 + ptr.y * .1), rotY(ptr.x * .17 + sway + spin.a))
 
   const PA = SA.make(T), PB = t > 0 ? SB.make(T) : PA
+  const PJ = J ? SHAPES.download.make(T) : null
   const intro = still ? 9 : (now - born) / 1000, list = []
   for (let k = 0; k < N; k++) {
     const p = PA[k], q = PB[k], tk = ease(clamp(t * 1.5 - .5 * k / N)), fly = Math.sin(tk * Math.PI)
     const o = { a: mix3(p.a, q.a, tk), b: mix3(p.b, q.b, tk), w: mix(p.w, q.w, tk), c0: mix3(p.c0, q.c0, tk), c1: mix3(p.c1, q.c1, tk), t: mix(p.t, q.t, tk) + tk * Math.PI }
-    const out = fly * (1.2 + seed(k) * 2.6), an = seed(k + 40) * 6.283
-    let dx = Math.cos(an) * out, dy = Math.sin(an) * out, dz = fly * (1.5 + seed(k + 9) * 5)
+    let whirl = 0
+    if (PJ) {
+      const e = PJ[k], jk = ease(clamp(jm * 1.4 - .4 * k / N)); whirl = Math.sin(jk * Math.PI)
+      o.a = mix3(o.a, e.a, jk); o.b = mix3(o.b, e.b, jk); o.w = mix(o.w, e.w, jk); o.c0 = mix3(o.c0, e.c0, jk); o.c1 = mix3(o.c1, e.c1, jk); o.t += jk * Math.PI * 2
+    }
+    const out = (fly + whirl * 1.3) * (1.2 + seed(k) * 2.6), an = seed(k + 40) * 6.283
+    let dx = Math.cos(an) * out, dy = Math.sin(an) * out, dz = (fly + whirl) * (1.5 + seed(k + 9) * 5)
     const g = clamp((intro - .15 - k * .06) / 1.5), far = Math.pow(1 - g, 4) // bars arrive one after another
     dx += Math.cos(an) * 26 * far; dy += Math.sin(an) * 16 * far; dz += (seed(k + 20) * 26 - 6) * far; o.t += far * 5
     // The bars lean away from the pointer.
@@ -265,10 +302,23 @@ function frame(now) {
   for (const o of list) { setup(shade, o); gl.uniform1f(shade.u.uA, clamp(1 - Math.abs(o.z) * .1) * Math.abs(dark - .5) * 2); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4) }
   gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.enable(gl.CULL_FACE); gl.frontFace(gl.CCW)
   gl.useProgram(glass.p); gl.bindVertexArray(barV); gl.bindTexture(gl.TEXTURE_2D, back)
-  let layer = null
+  // Bars that do not cover each other share one copy of what is behind them.
+  // Copying the screen is the slow part, so this keeps it to two or three times.
+  const flat = p => { const x = rot[0] * p[0] + rot[3] * p[1] + rot[6] * p[2], y = rot[1] * p[0] + rot[4] * p[1] + rot[7] * p[2], z = rot[2] * p[0] + rot[5] * p[1] + rot[8] * p[2], k = D / (D - z * scale); return [x * scale * k, y * scale * k, k] }
+  const near = (p, a, b) => { const x = b[0] - a[0], y = b[1] - a[1], u = clamp(((p[0] - a[0]) * x + (p[1] - a[1]) * y) / (x * x + y * y || 1)); return Math.hypot(p[0] - a[0] - x * u, p[1] - a[1] - y * u) }
+  const turn = (a, b, c) => Math.sign((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]))
+  list.forEach((o, n) => {
+    o.p = flat(o.a); o.q = flat(o.b); o.rad = o.w / 2 * scale * Math.max(o.p[2], o.q[2]); o.level = 0
+    for (let m = 0; m < n; m++) {
+      const e = list[m], cross = turn(o.p, o.q, e.p) !== turn(o.p, o.q, e.q) && turn(e.p, e.q, o.p) !== turn(e.p, e.q, o.q)
+      const gap = cross ? 0 : Math.min(near(o.p, e.p, e.q), near(o.q, e.p, e.q), near(e.p, o.p, o.q), near(e.q, o.p, o.q))
+      if (gap < (o.rad + e.rad) * 1.02) o.level = Math.max(o.level, e.level + 1)
+    }
+  })
+  list.sort((a, b) => a.level - b.level)
+  let layer = -1
   for (const o of list) {
-    // Bars on one layer share one copy of what is behind them.
-    if (layer === null || o.d - layer > .3) { gl.copyTexSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 0, 0, canvas.width, canvas.height); layer = o.d }
+    if (o.level !== layer) { gl.copyTexSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 0, 0, canvas.width, canvas.height); layer = o.level }
     gl.clear(gl.DEPTH_BUFFER_BIT)
     setup(glass, o); gl.uniform1f(glass.u.uU, scale * o.w * .3)
     gl.drawElements(gl.TRIANGLES, idx.length, gl.UNSIGNED_SHORT, 0)

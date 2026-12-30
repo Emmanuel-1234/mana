@@ -8,7 +8,7 @@
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="img/icon.svg">
 <link rel="preload" href="fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="site.css?v=2">
 </head>
 <body>
 <canvas id="glass" aria-hidden="true"></canvas>
@@ -30,7 +30,7 @@
 <div class="slot" data-glass="share"><img src="img/share.webp" alt="" width="720" height="720" loading="lazy"></div>
 <div class="say"><h2>Mana Share sends big files without the cloud.</h2>
 <p class="lead">Type the sender’s code. Files go straight from one device to the other, encrypted, with no account.</p>
-<div class="acts" data-pair><a class="b main" data-os="windows" href="files/Mana-Share-0.2.0-Windows.exe" download>Download for Windows</a><a class="b" data-os="android" href="files/Mana-Share-0.2.0-Android.apk" download>Download for Android</a></div>
+<div class="acts" data-pair><a class="b main" data-os="windows" href="files/Mana-Share-0.2.0-Windows.exe" data-size="8717824" download>Download for Windows</a><a class="b" data-os="android" href="files/Mana-Share-0.2.0-Android.apk" data-size="3199685" download>Download for Android</a></div>
 <p class="soft">Both devices need the same Wi-Fi, cable or hotspot.</p></div>
 </section>
 
@@ -81,8 +81,8 @@
 <section class="get wrap" id="downloads">
 <h2>Downloads</h2>
 <ul>
-<li><img src="img/share.webp" alt="" width="56" height="56" loading="lazy"><div><h3>Mana Share for Windows</h3><p class="soft">Version 0.2.0, 8.7 MB. Windows 10 and 11.</p></div><a class="b main" href="files/Mana-Share-0.2.0-Windows.exe" download aria-label="Download Mana Share for Windows">Download</a></li>
-<li><img src="img/share.webp" alt="" width="56" height="56" loading="lazy"><div><h3>Mana Share for Android</h3><p class="soft">Version 0.2.0, 3.2 MB. Android 8 or newer.</p></div><a class="b main" href="files/Mana-Share-0.2.0-Android.apk" download aria-label="Download Mana Share for Android">Download</a></li>
+<li><img src="img/share.webp" alt="" width="56" height="56" loading="lazy"><div><h3>Mana Share for Windows</h3><p class="soft">Version 0.2.0, 8.7 MB. Windows 10 and 11.</p></div><a class="b main" href="files/Mana-Share-0.2.0-Windows.exe" data-size="8717824" download aria-label="Download Mana Share for Windows">Download</a></li>
+<li><img src="img/share.webp" alt="" width="56" height="56" loading="lazy"><div><h3>Mana Share for Android</h3><p class="soft">Version 0.2.0, 3.2 MB. Android 8 or newer.</p></div><a class="b main" href="files/Mana-Share-0.2.0-Android.apk" data-size="3199685" download aria-label="Download Mana Share for Android">Download</a></li>
 </ul>
 <details><summary>Check that a file is genuine</summary><p>Its SHA-256 code must match.</p><dl><dt>Windows</dt><dd>c99a63e85ccb1e159bd39d28a71ed7e734d37e7b014a1eacbccd82bdba54b392</dd><dt>Android</dt><dd>70f82b717e49df902731db981363a06bed02aead9ffafb0c63ab89b6287007b2</dd></dl></details>
 </section>
@@ -92,7 +92,14 @@
 <div class="slot word" data-glass="word" data-stack="no"><img src="img/mana.webp" alt="" width="1600" height="418" loading="lazy"></div>
 <div class="end"><p>Free to use. Your files never pass through this site.</p><nav aria-label="Footer"><a href="#share">Mana Share</a><a href="#install">Installing</a><a href="#downloads">Downloads</a></nav></div>
 </footer>
-<script src="glass.js"></script>
-<script src="site.js"></script>
+<dialog id="load" aria-labelledby="loadh">
+<div class="slot"><img src="img/share.webp" alt="" width="720" height="720" loading="lazy"></div>
+<div class="tell"><h2 id="loadh">Getting Mana Share</h2>
+<div class="count" role="progressbar" aria-label="Download" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><p><span class="pct">0</span>%</p><p class="amount soft"></p></div>
+<p class="next lead" role="status"></p>
+<div class="acts"><button class="b" data-close type="button">Cancel</button><a class="b more" data-again href="#downloads" download>Save it again</a></div></div>
+</dialog>
+<script src="glass.js?v=2"></script>
+<script src="site.js?v=2"></script>
 </body>
 </html>
