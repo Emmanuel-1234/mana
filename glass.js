@@ -216,7 +216,7 @@ function frame(now) {
   const real = last ? (now - last) / 1000 : .016, dt = Math.min(.05, real); last = now
   const still = calm.matches, T = still ? .9 : now / 1000
   // Slow device? Use fewer pixels.
-  slow = slow * .96 + (dt > .03 ? .04 : 0)
+  slow = slow * .96 + (dt > .042 ? .04 : 0)
   if (slow > .6 && top > 1 && now - born > 4000) { top = Math.max(1, top - .35); slow = 0; resize() }
 
   const R = slots.map(s => { const r = s.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height } })
