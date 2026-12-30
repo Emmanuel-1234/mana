@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mana apps</title>
+<meta name="description" content="Free apps for Windows and Android. Mana Share sends big files straight between devices. Mana Slides, Mana Stream and Mana Notes are on the way.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="img/icon.svg">
+<link rel="preload" href="fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<canvas id="glass" aria-hidden="true"></canvas>
+<header class="nav wrap">
+<a class="mark" href="#top" aria-label="Mana, home"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="512" height="512" viewBox="-4.6 -4.6 9.2 9.2"><defs><linearGradient id="m1g0" gradientUnits="userSpaceOnUse" x1="-3.28" y1="3.81" x2="-1.34" y2="-3.61"><stop offset="0" stop-color="#35f2b4"/><stop offset="1" stop-color="#12c2e6"/></linearGradient><linearGradient id="m1g1" gradientUnits="userSpaceOnUse" x1="1.34" y1="-3.61" x2="3.28" y2="3.81"><stop offset="0" stop-color="#1f78ff"/><stop offset="1" stop-color="#55d8ff"/></linearGradient><linearGradient id="m1g2" gradientUnits="userSpaceOnUse" x1="-2.03" y1="-3.57" x2="0.41" y2="2.47"><stop offset="0" stop-color="#1450ff"/><stop offset="1" stop-color="#22a4ff"/></linearGradient><linearGradient id="m1g3" gradientUnits="userSpaceOnUse" x1="2.03" y1="-3.57" x2="-0.41" y2="2.47"><stop offset="0" stop-color="#1450ff"/><stop offset="1" stop-color="#22a4ff"/></linearGradient></defs><line x1="-3.0" y1="2.75" x2="-1.62" y2="-2.55" stroke="url(#m1g0)" stroke-width="2.2" stroke-linecap="round"/><line x1="1.62" y1="-2.55" x2="3.0" y2="2.75" stroke="url(#m1g1)" stroke-width="2.2" stroke-linecap="round" opacity="0.88"/><line x1="-1.62" y1="-2.55" x2="0" y2="1.45" stroke="url(#m1g2)" stroke-width="2.2" stroke-linecap="round" opacity="0.88"/><line x1="1.62" y1="-2.55" x2="0" y2="1.45" stroke="url(#m1g3)" stroke-width="2.2" stroke-linecap="round" opacity="0.88"/></svg><svg aria-hidden="true" class="w" width="72.5" height="21.6" viewBox="90 -730 2498 744"><path fill="currentColor" d="M90 0V-730H284L467 -294H485L667 -730H864V0H723V-623L741 -621L544 -149H399L201 -621L220 -623V0ZM1322 0V-161H1299V-340Q1299 -387 1276 -410Q1253 -433 1205 -433Q1180 -433 1145 -432Q1110 -431 1074 -430Q1039 -428 1011 -426V-544Q1034 -546 1063 -548Q1092 -550 1122 -550Q1153 -551 1180 -551Q1264 -551 1320 -529Q1375 -507 1404 -460Q1432 -413 1432 -337V0ZM1147 14Q1088 14 1044 -7Q999 -28 974 -67Q950 -106 950 -161Q950 -221 980 -259Q1009 -297 1062 -316Q1116 -335 1188 -335H1314V-252H1186Q1138 -252 1112 -228Q1087 -205 1087 -168Q1087 -131 1112 -108Q1138 -85 1186 -85Q1215 -85 1240 -96Q1264 -106 1280 -132Q1297 -157 1299 -201L1333 -162Q1328 -105 1306 -66Q1283 -27 1244 -6Q1204 14 1147 14ZM1541 0V-543H1651V-310H1641Q1641 -393 1663 -448Q1685 -504 1728 -532Q1772 -560 1837 -560H1843Q1940 -560 1990 -498Q2040 -435 2040 -311V0H1901V-323Q1901 -373 1872 -404Q1844 -435 1794 -435Q1743 -435 1712 -404Q1680 -372 1680 -319V0ZM2478 0V-161H2455V-340Q2455 -387 2432 -410Q2409 -433 2361 -433Q2336 -433 2301 -432Q2266 -431 2230 -430Q2195 -428 2167 -426V-544Q2190 -546 2219 -548Q2248 -550 2278 -550Q2309 -551 2336 -551Q2420 -551 2476 -529Q2531 -507 2560 -460Q2588 -413 2588 -337V0ZM2303 14Q2244 14 2200 -7Q2155 -28 2130 -67Q2106 -106 2106 -161Q2106 -221 2136 -259Q2165 -297 2218 -316Q2272 -335 2344 -335H2470V-252H2342Q2294 -252 2268 -228Q2243 -205 2243 -168Q2243 -131 2268 -108Q2294 -85 2342 -85Q2371 -85 2396 -96Q2420 -106 2436 -132Q2453 -157 2455 -201L2489 -162Q2484 -105 2462 -66Q2439 -27 2400 -6Q2360 14 2303 14Z"/></svg></a>
+<nav aria-label="Main"><a href="#share">Share</a><a href="#coming">Coming</a><a href="#install">Installing</a></nav>
+<a class="b small" href="#downloads">Downloads</a>
+</header>
+
+<main id="top">
+<section class="hero wrap">
+<div class="slot word" data-glass="word"><img src="img/mana.webp" alt="Mana" width="1600" height="418" fetchpriority="high"></div>
+<div class="open"><h1>Free apps to share, sing and stream.</h1>
+<div><p class="lead">Mana is a family of small apps for Windows and Android.</p>
+<div class="acts"><a class="b main" data-get href="#share">Get Mana Share</a><a class="b" href="#coming">See what’s coming</a></div></div></div>
+</section>
+
+<section class="app wrap" id="share">
+<div class="slot" data-glass="share"><img src="img/share.webp" alt="" width="720" height="720" loading="lazy"></div>
+<div class="say"><h2>Mana Share sends big files without the cloud.</h2>
+<p class="lead">Type the sender’s code. Files go straight from one device to the other, encrypted, with no account.</p>
+<div class="acts" data-pair><a class="b main" data-os="windows" href="files/Mana-Share-0.2.0-Windows.exe" download>Download for Windows</a><a class="b" data-os="android" href="files/Mana-Share-0.2.0-Android.apk" download>Download for Android</a></div>
+<p class="soft">Both devices need the same Wi-Fi, cable or hotspot.</p></div>
+</section>
+
+<section class="speed wrap">
+<div class="slot wide" data-glass="transfer" data-night></div>
+<h2>3 GB in 85 seconds</h2>
+<p class="lead">Our first real test: laptop to phone, on ordinary home Wi-Fi.</p>
+</section>
+
+<section class="screens wrap" aria-labelledby="yes">
+<h2 id="yes">Nothing leaves until you say yes.</h2>
+<div class="shots">
+<figure class="p1"><picture><source srcset="img/yes-dark.webp" media="(prefers-color-scheme:dark)"><img src="img/yes.webp" alt="Phone screen: Let Blue Falcon receive these files? with No and Yes, send buttons" width="780" height="1600" loading="lazy"></picture><figcaption>Someone types your code. You see their name and decide.</figcaption></figure>
+<figure class="pc"><picture><source srcset="img/send-dark.webp" media="(prefers-color-scheme:dark)"><img src="img/send.webp" alt="Computer screen: sending to Blue Falcon, 42 percent, 1.27 GB of 3.00 GB" width="2200" height="1440" loading="lazy"></picture><figcaption>Your screen shows how much has gone and how long is left.</figcaption></figure>
+<figure class="p2"><picture><source srcset="img/get-dark.webp" media="(prefers-color-scheme:dark)"><img src="img/get.webp" alt="Phone screen: receiving, 42 percent" width="780" height="1600" loading="lazy"></picture><figcaption>If the Wi-Fi drops, it carries on where it stopped.</figcaption></figure>
+</div>
+</section>
+
+<div id="coming">
+<section class="app flip wrap">
+<div class="slot" data-glass="slides"><img src="img/slides.webp" alt="" width="720" height="720" loading="lazy"></div>
+<div class="say"><h2>Mana Slides finds the song and sets the words.</h2>
+<p class="lead">Search with any line you remember. Clean lyric slides go to the projector or OBS.</p>
+<p class="state">Being made now, for Windows</p></div>
+</section>
+<section class="app wrap">
+<div class="slot" data-glass="stream"><img src="img/stream.webp" alt="" width="720" height="720" loading="lazy"></div>
+<div class="say"><h2>Mana Stream runs your live service from one laptop.</h2>
+<p class="lead">Bring in the cameras, switch between them and go live.</p>
+<p class="state">Coming later, for Windows</p></div>
+</section>
+<section class="app flip wrap">
+<div class="slot" data-glass="notes"><img src="img/notes.webp" alt="" width="720" height="720" loading="lazy"></div>
+<div class="say"><h2>Mana Notes keeps the sermon beside the verse.</h2>
+<p class="lead">Write as you listen and drop Bible verses in. Private notes stay locked.</p>
+<p class="state">Coming later</p></div>
+</section>
+</div>
+
+<section class="install wrap" id="install">
+<h2>Installing takes a minute.</h2>
+<div class="how">
+<div><h3>On Windows</h3><ol><li>Open the file you downloaded.</li><li>A blue warning may appear, because the app is not signed yet. Press <b>More info</b>, then <b>Run anyway</b>.</li><li>Asked about networks? Tick Private and Public, then Allow.</li></ol></div>
+<div><h3>On Android</h3><ol><li>Open the file from your notifications.</li><li>Let your browser install apps when the phone asks.</li><li>Press Install. Updates go over the old app.</li></ol></div>
+</div>
+</section>
+
+<section class="get wrap" id="downloads">
+<h2>Downloads</h2>
+<ul>
+<li><img src="img/share.webp" alt="" width="56" height="56" loading="lazy"><div><h3>Mana Share for Windows</h3><p class="soft">Version 0.2.0, 8.7 MB. Windows 10 and 11.</p></div><a class="b main" href="files/Mana-Share-0.2.0-Windows.exe" download aria-label="Download Mana Share for Windows">Download</a></li>
+<li><img src="img/share.webp" alt="" width="56" height="56" loading="lazy"><div><h3>Mana Share for Android</h3><p class="soft">Version 0.2.0, 3.2 MB. Android 8 or newer.</p></div><a class="b main" href="files/Mana-Share-0.2.0-Android.apk" download aria-label="Download Mana Share for Android">Download</a></li>
+</ul>
+<details><summary>Check that a file is genuine</summary><p>Its SHA-256 code must match.</p><dl><dt>Windows</dt><dd>c99a63e85ccb1e159bd39d28a71ed7e734d37e7b014a1eacbccd82bdba54b392</dd><dt>Android</dt><dd>70f82b717e49df902731db981363a06bed02aead9ffafb0c63ab89b6287007b2</dd></dl></details>
+</section>
+</main>
+
+<footer class="wrap">
+<div class="slot word" data-glass="word" data-stack="no"><img src="img/mana.webp" alt="" width="1600" height="418" loading="lazy"></div>
+<div class="end"><p>Free to use. Your files never pass through this site.</p><nav aria-label="Footer"><a href="#share">Mana Share</a><a href="#install">Installing</a><a href="#downloads">Downloads</a></nav></div>
+</footer>
+<script src="glass.js"></script>
+<script src="site.js"></script>
+</body>
+</html>
