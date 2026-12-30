@@ -38,7 +38,7 @@ function word(two) {
   return out
 }
 const orb = (x, y, z, w, c0, c1) => bar(x - w * .02, y, x + w * .02, y, w, z, c0, c1)
-const C = Object.fromEntries(Object.entries({ aqua: '#2ff0ff', sky: '#0a9dff', blue: '#0b46ff', azure: '#2f8dff', sun: '#ffc24a', orange: '#ff8a3d', red: '#ff4a38', coral: '#ff8248', ember: '#ff5a2a', pink: '#ff7ad0', rose: '#ff4d8d', crimson: '#e8206b', flame: '#ff4a72', peach: '#ff8a5c', lime: '#c8ff4a', green: '#4fe08a', jade: '#06b48c', mint: '#21d6a4', lemon: '#f4ff8a', leaf: '#b9ea2c', acid: '#d8ff52', grass: '#46cf52', fresh: '#6fe86a', deep: '#16a765', hollow: '#16245c' }).map(([k, v]) => [k, hex(v)]))
+const C = Object.fromEntries(Object.entries({ aqua: '#2ff0ff', sky: '#0a9dff', blue: '#0b46ff', azure: '#2f8dff', sun: '#ffc24a', orange: '#ff8a3d', red: '#ff4a38', coral: '#ff8248', ember: '#ff5a2a', pink: '#ff7ad0', rose: '#ff4d8d', crimson: '#e8206b', flame: '#ff4a72', peach: '#ff8a5c', lime: '#c8ff4a', green: '#4fe08a', jade: '#06b48c', mint: '#21d6a4', lemon: '#f4ff8a', leaf: '#b9ea2c', acid: '#d8ff52', grass: '#46cf52', fresh: '#6fe86a', deep: '#16a765', hollow: '#16245c', gold: '#ffdc73', yolk: '#ffb524', apricot: '#ffad66', tang: '#ff7a2c', sea: '#3fe3d0', teal: '#0aa596' }).map(([k, v]) => [k, hex(v)]))
 const ring = (n, T, rx, ry, c0, c1, speed = .35) => Array.from({ length: n }, (_, i) => {
   const a = i / n * 6.283 + T * speed, w = .34 + .4 * ((i * 7) % 5) / 5
   return orb(Math.cos(a) * rx, Math.sin(a) * ry, Math.sin(a + 1) * 2.4, w, c0, c1)
@@ -80,9 +80,9 @@ const SHAPES = {
   } },
   // Pieces spiral down and the logo grows as the file arrives. At the end they burst into a ring.
   download: { size: [13, 13.4], make: T => {
-    const g = 1 - Math.pow(1 - jobSeen, 1.6), f = ease(clamp(jobEnd / .9)), pop = 1 + Math.sin(clamp(jobEnd / .55) * Math.PI) * .16, mic = job.app === 'mic', from = mic ? C.lemon : C.aqua, to = mic ? C.fresh : C.azure
+    const g = 1 - Math.pow(1 - jobSeen, 1.6), f = ease(clamp(jobEnd / .9)), pop = 1 + Math.sin(clamp(jobEnd / .55) * Math.PI) * .16, app = job.app, [from, to] = { mic: [C.lemon, C.fresh], slides: [C.gold, C.sea] }[app] || [C.aqua, C.azure]
     const grow = (x1, y1, x2, y2, w, z, c0, c1) => { const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, l = Math.hypot(x2 - x1, y2 - y1), u = [(x2 - x1) / l, (y2 - y1) / l], L = l / 2 * Math.max(.02, g) * pop; return bar(mx * g - u[0] * L, my * g - u[1] * L, mx * g + u[0] * L, my * g + u[1] * L, w * (.34 + .66 * g) * pop, z, c0, c1) }
-    const o = mic ? [grow(-3.05, 1.15, -3.05, -1.15, 2.3, 0, C.lemon, C.leaf), grow(0, 3, 0, -3, 2.3, .4, C.acid, C.grass), grow(3.05, 1.9, 3.05, -1.9, 2.3, .8, C.fresh, C.deep)]
+    const o = app === 'slides' ? [grow(-2.1, 2.55, 1.2, 2.55, 2.2, 0, C.gold, C.yolk), grow(-2.75, 0, 2.75, 0, 2.2, .5, C.apricot, C.tang), grow(-1.4, -2.55, 1.9, -2.55, 2.2, 1, C.sea, C.teal)] : app === 'mic' ? [grow(-3.05, 1.15, -3.05, -1.15, 2.3, 0, C.lemon, C.leaf), grow(0, 3, 0, -3, 2.3, .4, C.acid, C.grass), grow(3.05, 1.9, 3.05, -1.9, 2.3, .8, C.fresh, C.deep)]
       : [grow(-2.6, -1.75, .95, 2.45, 2.75, 0, C.aqua, C.sky), grow(2.6, 1.75, -.95, -2.45, 2.75, 1, C.blue, C.azure)]
     const n = BASE - o.length, home = ring(n, T, 5.2, 4.7, from, to, .5)
     for (let i = 0; i < n; i++) {
@@ -97,9 +97,9 @@ const SHAPES = {
   slides: { size: [10.5, 9.6], make: T => {
     // every few seconds the lines turn over, one after another: the next slide
     const turn = k => { const p = (T / 4.6 - k * .035) % 1; return ease(clamp((p - .72) / .2)) * Math.PI }
-    const o = [bar(-2, 2.55, 1.5, 2.55, 2.2, 0, C.sun, C.orange), bar(-2.75, 0, 2.75, 0, 2.2, .5, C.red, C.coral), bar(-1.2, -2.55, 2.1, -2.55, 2.2, 1, C.ember, C.orange)]
+    const o = [bar(-2.1, 2.55, 1.2, 2.55, 2.2, 0, C.gold, C.yolk), bar(-2.75, 0, 2.75, 0, 2.2, .5, C.apricot, C.tang), bar(-1.4, -2.55, 1.9, -2.55, 2.2, 1, C.sea, C.teal)]
     o.forEach((b, k) => { b.t = turn(k); const d = Math.sin(turn(k)) * .8; b.a[2] += d; b.b[2] += d })
-    return [...o, ...ring(8, T, 5, 4.3, C.sun, C.coral, -.3)]
+    return [...o, ...ring(8, T, 5, 4.3, C.gold, C.sea, -.3)]
   } },
   stream: { size: [10.5, 9.6], make: T => {
     const P = [[-1.9, 2.75], [2.75, 0], [-1.9, -2.75]], o = [bar(-1.9, 2.75, -1.9, -2.75, 2.25, 0, C.pink, C.rose), bar(-1.9, 2.75, 2.75, 0, 2.25, .85, C.crimson, C.flame), bar(2.75, 0, -1.9, -2.75, 2.25, 1.7, C.peach, C.rose)]
